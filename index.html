@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TopUp Free Fire — Haiti</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071225;color:#eef5ff;font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#101b36;border-bottom:1px solid #20304f}
+.logo{font-size:24px;font-weight:800;color:#35d9ff}.sub{color:#8ea2c5;font-size:13px;margin-top:5px}
+main{max-width:900px;margin:auto;padding:18px}
+.card{background:#111d36;border:1px solid #203250;border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 8px 25px #0003}
+h2{margin:0 0 14px;font-size:20px}.step{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.num{width:30px;height:30px;border-radius:9px;background:#2ed9ff;color:#062033;display:grid;place-items:center;font-weight:800}
+input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #304463;background:#0b1529;color:white;font-size:15px}
+button{border:0;border-radius:12px;padding:14px 18px;background:#34d8ff;color:#052033;font-weight:800;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+.verify{margin-top:10px;width:100%}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pack{background:#0b162a;border:1px solid #273b5e;border-radius:14px;padding:15px;cursor:pointer}
+.pack:hover,.pack.active{border-color:#34d8ff;box-shadow:0 0 0 1px #34d8ff55}
+.diam{font-size:19px;font-weight:800}.price{margin-top:9px;color:#34d8ff;font-weight:700}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.notice{background:#1d1830;border-left:3px solid #ff8c42;padding:13px;border-radius:10px;color:#ffd7bd}
+#result{display:none}.ok{color:#5cff9a;font-weight:800}.small{font-size:12px;color:#8ea2c5;line-height:1.5}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}.pay{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">💎 TOPUP HAÏTI</div>
+  <div class="sub">Free Fire • Paiement MonCash / NatCash</div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="step"><div class="num">1</div><h2>Vos informations</h2></div>
+    <label>UID Free Fire</label>
+    <input id="uid" placeholder="Ex : 12476653436" inputmode="numeric">
+    <button class="verify" onclick="verifyUID()">Vérifier l'UID</button>
+    <p id="uidStatus" class="small"></p>
+  </div>
+
+  <div class="card">
+    <div class="step"><div class="num">2</div><h2>Choisir votre produit</h2></div>
+    <div id="packs" class="grid"></div>
+  </div>
+
+  <div class="card">
+    <div class="step"><div class="num">3</div><h2>Choisir le paiement</h2></div>
+    <div class="pay">
+      <div>
+        <label>Méthode</label>
+        <select id="method" onchange="showInstructions()">
+          <option value="moncash">MonCash</option>
+          <option value="natcash">NatCash</option>
+        </select>
+      </div>
+      <div>
+        <label>Votre numéro</label>
+        <input id="phone" placeholder="Ex : 3xxx-xxxx" inputmode="tel">
+      </div>
+    </div>
+    <div id="instructions" class="notice" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card">
+    <button style="width:100%" onclick="createOrder()">Créer ma commande</button>
+    <p class="small">⚠️ Cette version est une maquette : elle ne débite aucun compte et n'envoie pas réellement de diamants.</p>
+  </div>
+
+  <div id="result" class="card"></div>
+</main>
+
+<script>
+const packs = [
+  [110,165],[341,480],[572,800],[1166,1600],[2398,3000],
+  [6160,7500],[12320,17000],[24640,35000],[75086,100000],[100958,139000]
+];
+let selected = null;
+
+function renderPacks(){
+  document.getElementById('packs').innerHTML = packs.map((p,i)=>`
+    <div class="pack" onclick="selectPack(${i})" id="p${i}">
+      <div class="diam">💎 ${p[0].toLocaleString()}</div>
+      <div class="price">${p[1].toLocaleString()} HTG</div>
+    </div>`).join('');
+}
+function selectPack(i){
+  selected=i;
+  document.querySelectorAll('.pack').forEach(x=>x.classList.remove('active'));
+  document.getElementById('p'+i).classList.add('active');
+}
+function verifyUID(){
+  const uid=document.getElementById('uid').value.trim();
+  const s=document.getElementById('uidStatus');
+  if(!/^\d{6,15}$/.test(uid)){s.textContent="Entre un UID numérique valide.";s.style.color="#ff8d8d";return}
+  s.textContent="UID saisi. La vérification réelle doit être connectée à un service/API autorisé.";
+  s.style.color="#5cff9a";
+}
+function showInstructions(){
+  const m=document.getElementById('method').value;
+  const number = m==="moncash" ? "509 XX XX XX XX" : "509 XX XX XX XX";
+  document.getElementById('instructions').innerHTML =
+    `Après validation, affiche ici ton numéro marchand <b>${number}</b> et les instructions de paiement. `+
+    `Ne demande jamais le PIN secret du client.`;
+}
+function createOrder(){
+  const uid=document.getElementById('uid').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  if(!/^\d{6,15}$/.test(uid)) return alert("Entre un UID valide.");
+  if(selected===null) return alert("Choisis un pack de diamants.");
+  if(!phone) return alert("Entre ton numéro de paiement.");
+  const p=packs[selected], method=document.getElementById('method').value;
+  const order="FF-"+Date.now().toString().slice(-8);
+  const r=document.getElementById('result');
+  r.style.display="block";
+  r.innerHTML=`<h2>Commande créée</h2>
+  <p class="ok">N° commande : ${order}</p>
+  <p>UID : <b>${uid}</b><br>Diamants : <b>💎 ${p[0].toLocaleString()}</b><br>
+  Montant : <b>${p[1].toLocaleString()} HTG</b><br>Méthode : <b>${method==="moncash"?"MonCash":"NatCash"}</b></p>
+  <div class="notice">Pour une vraie boutique, cette étape doit ensuite être reliée à un prestataire de paiement et à un fournisseur de top-up autorisé afin de confirmer automatiquement le paiement et livrer les diamants.</div>`;
+}
+renderPacks(); showInstructions();
+</script>
+</body>
+</html>
